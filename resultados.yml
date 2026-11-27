@@ -1,0 +1,34 @@
+name: Atualizar resultados
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7,22,37,52 19-23 * * 2,5'
+    - cron: '17 8 * * 3,6'
+permissions:
+  contents: write
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 atualizar.py
+      - run: |
+          git config user.name 'Resultados bot'
+          git config user.email 'bot@users.noreply.github.com'
+          git add resultados.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Atualizar resultados'
+            git push
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+  publicar:
+    needs: atualizar
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/deploy-pages@v4
